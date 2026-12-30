@@ -36,7 +36,7 @@ open(f"{HERE}/chart.svg", "w", encoding="utf-8").write(chart())
 
 w = lambda k: ("買超" if last[k] >= 0 else "賣超") + f" {abs(last[k]):,.1f} 億"
 now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
-M = ["# 機構資金流向看板\n", f"**{last['date']}：上櫃股票三大法人合計{w('total')}，外資{w('foreign')}，投信{w('trust')}。**\n",
+M = ["# 機構資金流向看板\n**[打開互動版網頁](https://ali70223-boop.github.io/institutional-flow/)**\n\n", f"**{last['date']}：上櫃股票三大法人合計{w('total')}，外資{w('foreign')}，投信{w('trust')}。**\n",
      f"台股資料日期 {last['date']}，抓取時間 {dt.datetime.fromisoformat(t_tw):%Y-%m-%d %H:%M}（台北）。法人買賣是收盤後才公布，不是盤中即時資料，晚上也可能小幅修正。平日晚間自動更新。\n\n> 僅供參考，不是投資建議。資料可能有誤或延遲，請以官方公布為準。\n",
      f"## 台股上櫃：三大法人買賣超\n\n買賣超是「買進減賣出」，單位億元。只含上櫃股票，不含台積電等上市股票。紅色是買超，綠色是賣超。\n\n| | 最新一日 | {S5} |\n| --- | ---: | ---: |"]
 for k, n in (("total", "合計"), ("foreign", "外資"), ("trust", "投信"), ("dealer", "自營商")):

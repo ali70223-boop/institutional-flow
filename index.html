@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="台股上櫃三大法人買賣超與美國大型機構季報持股，平日晚間更新"><title>機構資金流向看板</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#62625c;--line:#dfdfd9;--buy:#c8322b;--sell:#13795b;--sel:#1d1d1b;--selfg:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#171716;--card:#21211f;--fg:#f1f1ec;--mut:#a9a9a1;--line:#3a3a36;--buy:#f0716a;--sell:#3fb58d;--sel:#f1f1ec;--selfg:#171716;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:24px 16px 56px}h1{font-size:28px;margin:0}h2{font-size:21px;margin:40px 0 4px}h3{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.lead{font-size:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}.kpi .card{margin:0}.kpi b{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--fg);padding:7px 12px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--sel);color:var(--selfg)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}select{font:inherit;font-size:15px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);max-width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;font-weight:500;color:var(--mut);font-size:13px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:inherit}.buy{color:var(--buy)}.sell{color:var(--sell)}#chart{position:relative;min-height:240px}#tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}svg text{fill:var(--mut);font-size:12px}
+</style></head><body><main>
+<h1>機構資金流向看板</h1><p class="lead" id="lead">讀取資料中…</p><p class="mut">僅供參考，不是投資建議。資料可能有誤或延遲，請以官方公布為準。</p>
+<div class="card scroll"><h3>每項資料有多新</h3><table><thead><tr><th>資料</th><th>目前資料日期</th><th>延遲多久</th><th>抓取時間</th></tr></thead><tbody id="fresh"></tbody></table>
+<p class="mut">這裡沒有盤中即時資料。官方只在收盤後公布法人買賣，美國機構持股則每季才申報一次。</p></div>
+
+<h2>台股上櫃：三大法人買賣超</h2><p class="mut">買賣超就是「買進金額減賣出金額」。正數代表買得比賣得多。單位是億元，只含上櫃股票，不含台積電等上市股票。紅色是買超，綠色是賣超。</p>
+<div class="kpi" id="kpi"></div>
+<div class="card"><h3>每日買賣超（億元）</h3><div class="ctl"><span class="seg" id="s-who"></span></div><div id="chart"></div></div>
+<div class="card"><h3>上櫃個股排行（估計金額，億元）</h3><div class="ctl"><span class="seg" id="r-who"></span><span class="seg" id="r-day"></span></div>
+<div class="two"><div><h3>買超前 10 名</h3><table id="top"></table></div><div><h3>賣超前 10 名</h3><table id="bot"></table></div></div>
+<p class="mut">官方只公布股數，金額是用「股數 × 當日收盤價」估算，和實際成交金額會有落差。不含 ETF。</p></div>
+<h2>美股：大型機構季報持股</h2><p class="mut" id="usnote"></p>
+<div class="card us"><div class="ctl"><select id="mgr" aria-label="選擇機構"></select></div><p id="mgrsum"></p><div class="two"><div><h3>持股前 10 名</h3><div class="scroll"><table id="hold"></table></div></div><div><h3>當季變動最大 10 檔</h3><div class="scroll"><table id="chg"></table></div></div></div>
+<p class="mut">金額單位是億美元。變動金額用「股數變化 × 季底股價」估算，股票分割也會讓股數看起來變多。同一家公司出現兩次，是因為有不同類別的股票。</p></div>
+<h2>怎麼看</h2><div class="card"><p><b>外資</b>是國外資金，金額最大，常左右大盤。<b>投信</b>是國內基金公司，連續買同一檔時常被視為中期看好。<b>自營商</b>是券商自己的錢，進出快，避險成分高。</p>
+<p>法人買超不等於股價會漲。這個看板告訴你「錢已經去了哪裡」，不能預測接下來的漲跌，也不是買賣建議。</p><p class="mut">資料來源：<a href="https://www.tpex.org.tw/openapi/">證券櫃檯買賣中心 OpenAPI</a>、<a href="https://www.sec.gov/edgar">美國證管會 EDGAR</a>。排行金額和持股變動為自行估算，非官方數字。</p></div>
+</main><script>
+let D;const $=i=>document.getElementById(i),W={total:'合計',foreign:'外資',trust:'投信',dealer:'自營商'};
+const f=(x,d=1)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}),c=x=>x>0?'buy':x<0?'sell':'',p=(x,d=1)=>x.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const el=(t,s,k)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(k)e.className=k;return e};
+const row=(...a)=>{const r=el('tr');for(const x of a)r.append(Array.isArray(x)?el('td',x[0],x[1]):el('td',x));return r};
+const table=(id,h,rows)=>{const t=$(id),r=el('tr');h.forEach(x=>r.append(Array.isArray(x)?el('th',x[0],x[1]):el('th',x)));const a=el('thead'),b=el('tbody');a.append(r);b.append(...rows);if(!rows.length)b.append(row('沒有資料'));t.replaceChildren(a,b)};
+const seg=(id,o,v,fn)=>{const d=()=>$(id).replaceChildren(...Object.entries(o).map(([k,l])=>{const b=el('button',l);b.setAttribute('aria-pressed',k===v);b.onclick=()=>{v=k;d();fn(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));d()};
+const when=s=>s?new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+const RAW='https://raw.githubusercontent.com/ali70223-boop/institutional-flow/main/';
+const load=async n=>{for(const u of[RAW+n,n]){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok)return await r.json()}catch(e){}}throw new Error(n)};
+Promise.all([load('tw.json'),load('us.json').catch(()=>null)]).then(([t,u])=>{
+const mk=Object.entries(t.market).sort().map(([date,v])=>({date,...v})),end=mk.at(-1).date,acc={};
+for(const[d,s]of Object.entries(t.stocks))for(const[code,[name,a,b]]of Object.entries(s)){const x=acc[code]??={code,name,foreign_1d:0,trust_1d:0,foreign_5d:0,trust_5d:0};x.foreign_5d+=a;x.trust_5d+=b;if(d===end){x.foreign_1d=a;x.trust_1d=b}}
+D={mk,st:Object.values(acc),mg:u?u.managers:[],us:u,t_tw:t.fetched_at};run()}).catch(e=>{console.error(e);$('lead').textContent='資料讀取失敗，請稍後重新整理。'});
+function run(){
+const N5=Math.min(5,D.mk.length),S5=`近 ${N5} 日`,L=D.mk.at(-1),five=k=>D.mk.slice(-5).reduce((a,r)=>a+r[k],0);
+$('lead').textContent=`${L.date}，上櫃三大法人合計${L.total>=0?'買超':'賣超'} ${p(Math.abs(L.total))} 億元，其中外資${L.foreign>=0?'買超':'賣超'} ${p(Math.abs(L.foreign))} 億、投信${L.trust>=0?'買超':'賣超'} ${p(Math.abs(L.trust))} 億。`;
+$('fresh').append(row('上櫃三大法人',L.date,'每個交易日收盤後公布，晚上還可能小幅修正',when(D.t_tw)));
+const md=D.mg.map(m=>m.report_date).sort(),fd=D.mg.map(m=>m.filed_date).sort();
+$('fresh').append(D.mg.length?row('美國機構持股（13F）',`${md.at(-1)} 的季底持股`,`季底後最多 45 天才申報，這批在 ${fd[0]} 至 ${fd.at(-1)} 公布`,'每季更新一次'):row('美國機構持股（13F）','—','尚未取得資料','—'));
+for(const k of['total','foreign','trust','dealer']){const d=el('div',null,'card');d.append(el('span',W[k],'mut'),el('b',f(L[k]),c(L[k])),el('span',S5+' '+f(five(k)),'mut'));$('kpi').append(d)}
+let who='total';
+function chart(){const box=$('chart'),w=box.clientWidth,h=240,l=54,b=24,t=10,n=D.mk.length,v=D.mk.map(r=>r[who]),hi=Math.max(0,...v),lo=Math.min(0,...v),y=x=>t+(hi-x)/((hi-lo)||1)*(h-t-b),s=Math.min((w-l)/n,60);
+const N='http://www.w3.org/2000/svg',mk=(q,a,x)=>{const e=document.createElementNS(N,q);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const g=mk('svg',{width:w,height:h,role:'img','aria-label':`${W[who]}最近 ${n} 個交易日每日買賣超`}),tip=el('div');tip.id='tip';tip.hidden=true;
+const st=[1,2,5].flatMap(m=>[10,100,1000,1e4].map(q=>m*q)).sort((a,b)=>a-b).find(q=>(hi-lo)/q<=5)||2e4;
+for(let q=Math.ceil(lo/st)*st;q<=hi;q+=st){g.append(mk('line',{x1:l,x2:w,y1:y(q),y2:y(q),style:`stroke:var(${q===0?'--mut':'--line'})`}),mk('text',{x:l-8,y:y(q)+4,'text-anchor':'end'},q.toLocaleString()))}
+D.mk.forEach((r,i)=>{const x=r[who],a=y(Math.max(x,0)),z=y(Math.min(x,0)),X=l+i*s;g.append(mk('rect',{x:X+s*.2,y:a,width:Math.min(s*.6,24),height:Math.max(1,z-a),rx:2,style:`fill:var(${x>=0?'--buy':'--sell'})`}));
+if((n-1-i)%Math.ceil(52/s)===0)g.append(mk('text',{x:Math.min(X+s/2,w-18),y:h-4,'text-anchor':'middle'},r.date.slice(5).replace('-','/')));
+const o=mk('rect',{x:X,y:0,width:s,height:h,fill:'transparent'});o.onpointerenter=()=>{tip.hidden=false;tip.textContent=`${r.date}　${W[who]} ${f(x)} 億`;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X-tip.offsetWidth/2))+'px'};g.append(o)});
+g.onpointerleave=()=>tip.hidden=true;box.replaceChildren(g,tip)}
+seg('s-who',W,who,k=>{who=k;chart()});chart();addEventListener('resize',chart);
+const R={w:'foreign',d:'_1d'};
+function rank(){const k=R.w+R.d,a=[...D.st].sort((x,y)=>y[k]-x[k]),q=r=>row(`${r.name} ${r.code}`,[f(r[k],2),'n '+c(r[k])]),h=['股票',['買賣超','n']];
+table('top',h,a.filter(r=>r[k]>0).slice(0,10).map(q));table('bot',h,a.filter(r=>r[k]<0).slice(-10).reverse().map(q))}
+seg('r-who',{foreign:'外資',trust:'投信'},R.w,k=>{R.w=k;rank()});seg('r-day',{_1d:'最新一日',_5d:S5},R.d,k=>{R.d=k;rank()});rank();
+if(D.mg.length){$('usnote').textContent=`這是 ${md.at(-1)} 當天的持股快照，機構之後可能早已買賣。申報只含在美國掛牌的多頭持股，看不到放空、現金和海外股票；這裡也排除選擇權。`;
+const s=$('mgr');D.mg.forEach(x=>s.append(new Option(x.manager)));const go=()=>{const x=D.mg.find(q=>q.manager===s.value),h=D.us.hold[s.value],g=D.us.chg[s.value];
+$('mgrsum').textContent=`申報持股 ${p(x.total_usd_bn*10,0)} 億美元，共 ${x.positions} 檔。資料日期 ${x.report_date}，和 ${x.prev_date} 比較。`;
+table('hold',['公司',['占比','n'],['市值','n']],h.map(r=>row(r.issuer,[p(r.weight)+'%','n'],[p(r.value_m/100),'n'])));
+table('chg',['公司','動作',['變動金額','n']],g.map(r=>row(r.issuer,r.action,[f(r.est_change_m/100),'n '+c(r.est_change_m)])))};s.onchange=go;go();}
+else{$('usnote').textContent='美股資料暫時讀不到。';document.querySelectorAll('.us').forEach(e=>e.hidden=true)}}
+</script></body></html>
