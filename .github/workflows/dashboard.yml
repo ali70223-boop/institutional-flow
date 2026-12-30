@@ -1,0 +1,34 @@
+name: 機構資金流向看板
+on:
+  schedule:
+    - cron: "13 14 * * 1-5"   # 台北時間平日 22:13
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dash
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/dash/cache
+          key: dash-${{ github.run_id }}
+          restore-keys: dash-
+      - run: python3 tw.py
+      - name: 美股季報（要先設定 SEC_CONTACT）
+        continue-on-error: true
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: |
+          if [ -n "$SEC_CONTACT" ]; then python3 us.py /tmp/dash/cache; else echo "未設定 SEC_CONTACT，沿用上次的美股資料"; fi
+      - run: python3 page.py
+      - name: 存回看板
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md chart.svg tw.json us.json
+          git diff --cached --quiet || (git commit -m "看板更新" && git pull -q --rebase && git push)
