@@ -1,10 +1,14 @@
 """上櫃三大法人：從櫃買中心 OpenAPI 抓最新一日，累積在 tw.json。用法：python3 tw.py"""
-import json, os, urllib.request
+import json, os, time, urllib.request
 import datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); F = f"{HERE}/tw.json"
 def api(n):
     q = urllib.request.Request("https://www.tpex.org.tw/openapi/v1/" + n, headers={"User-Agent": "market-dashboard/1.0"})
-    return json.load(urllib.request.urlopen(q, timeout=110))
+    for i in range(3):   # 官方介面有時很慢，最多試三次
+        try: return json.load(urllib.request.urlopen(q, timeout=110))
+        except OSError:
+            if i == 2: raise
+            time.sleep(20)
 def num(s):
     try: return float(str(s).replace(",", ""))
     except ValueError: return None
